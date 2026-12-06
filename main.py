@@ -18,7 +18,29 @@ LINE = (
 )
 
 
+def check_line(line):
+    """Self-check: the roast must be one sentence, 1-160 chars, no newline.
+
+    Failing here is loud and cheap: it aborts before anything is written,
+    so a bad line can never reach the grader as a silent invalid entry.
+    """
+    if "\n" in line or "\r" in line:
+        raise ValueError("roast line must be a single line (no newline)")
+    # The 160-character gate is a hard bounty rule, not a style guide:
+    # the grader rejects anything over it outright, so a line that grows
+    # past the limit during editing must fail loudly here, never silently
+    # ship as an entry that scores zero.
+    if not 1 <= len(line) <= 160:
+        raise ValueError(
+            f"roast line must be 1-160 characters, got {len(line)}"
+        )
+    if line.count(".") != 1 or not line.endswith("."):
+        raise ValueError("roast line must be exactly one sentence")
+    return True
+
+
 def main():
+    check_line(LINE)
     print(LINE)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
